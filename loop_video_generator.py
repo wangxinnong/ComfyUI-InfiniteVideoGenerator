@@ -57,6 +57,12 @@ class LoopVideoGenerator:
         # 5. 按指定次数循环拼接
         final_frames = torch.cat([single_loop_frames for _ in range(loop_times)], dim=0)
         
+        # 清理临时张量，避免GPU内存泄漏
+        del reversed_frames, cleaned_reversed, single_loop_frames
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+            torch.cuda.synchronize()
+        
         return (final_frames,)
 
 # 节点映射（供__init__.py注册）
