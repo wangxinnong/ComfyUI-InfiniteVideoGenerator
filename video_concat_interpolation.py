@@ -122,6 +122,10 @@ class VideoConcatWithInterpolation:
         # 构建输出路径
         output_dir = folder_paths.get_output_directory()
         output_path = os.path.join(output_dir, f"{output_filename}.mp4")
+        
+        # 确保输出文件所在的目录存在
+        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        
         logger.info(f"输出路径: {output_path}")
         
         # 获取第一个视频的尺寸，用于设置ffmpeg参数
