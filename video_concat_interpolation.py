@@ -194,7 +194,7 @@ class VideoConcatWithInterpolation:
         
         # 初始化进度为0
         logger.info(f"文件处理进度: 0/{total_files} (0.0%)")
-        pbar.update_absolute(0, total_files)
+        # pbar.update_absolute(0, total_files)
         
         # 第二阶段：流式处理视频文件并写入帧
         logger.info("开始流式处理视频文件并写入帧...")
