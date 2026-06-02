@@ -1,0 +1,8 @@
+
+{
+  "node_name": "LoopVideoGenerator",
+  "description": "一键生成正反向循环视频帧，自动清洗重复帧避免卡顿，支持自定义循环次数",
+  "author": "WangXinnong",
+  "version": "1.0",
+  "compatibility": "ComfyUI v0.1.27+"
+}

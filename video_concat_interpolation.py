@@ -33,6 +33,7 @@ class VideoConcatWithInterpolation:
                 "interpolation_frames": ("INT", {"default": 1, "min": 0, "max": 3}),
                 "crf": ("INT", {"default": 20, "min": 1, "max": 51}),
                 "suffix": ("STRING", {"default": "-audio.mp4", "multiline": False, "description": "视频文件后缀"}),
+                "random_order": ("BOOLEAN", {"default": True, "description": "是否随机顺序，否则按文件名排序"}),
             },
             "hidden": {
                 "extra_pnginfo": "EXTRA_PNGINFO"
@@ -145,7 +146,7 @@ class VideoConcatWithInterpolation:
         
         return interpolated_frames
     
-    def _process_single_dir(self, video_dir, output_path, frame_rate, interpolation_frames, crf, suffix="-audio.mp4", extra_pnginfo=None):
+    def _process_single_dir(self, video_dir, output_path, frame_rate, interpolation_frames, crf, suffix, random_order, extra_pnginfo=None):
         """处理单个目录的视频拼接"""
         logger.info(f"开始处理目录: {video_dir}")
         
@@ -159,9 +160,13 @@ class VideoConcatWithInterpolation:
             logger.warning(f"目录中未找到mp4文件: {video_dir}")
             return None
         
-        # 随机打乱视频顺序
-        random.shuffle(video_list)
-        logger.info(f"随机打乱后的视频列表: {video_list}")
+        # 根据参数决定视频顺序
+        if random_order:
+            random.shuffle(video_list)
+            logger.info(f"随机打乱后的视频列表: {video_list}")
+        else:
+            video_list.sort()
+            logger.info(f"按文件名排序后的视频列表: {video_list}")
         
         total_files = len(video_list)
         
@@ -467,7 +472,7 @@ class VideoConcatWithInterpolation:
         self.cleanup()
         return final_output_path
     
-    def concat_videos(self, video_dir, output_path, frame_rate, interpolation_frames, crf, suffix="-audio.mp4", extra_pnginfo=None):
+    def concat_videos(self, video_dir, output_path, frame_rate, interpolation_frames, crf, suffix, random_order=True, extra_pnginfo=None):
         """拼接视频"""
         logger.info("开始拼接视频")
         logger.debug(f"视频目录: {video_dir}")
@@ -495,7 +500,7 @@ class VideoConcatWithInterpolation:
         
         if has_mp4_in_root:
             # 当前目录有mp4文件，直接拼接
-            result = self._process_single_dir(video_dir, output_path, frame_rate, interpolation_frames, crf, suffix, extra_pnginfo)
+            result = self._process_single_dir(video_dir, output_path, frame_rate, interpolation_frames, crf, suffix, random_order, extra_pnginfo)
             return (result,) if result else ("",)
         else:
             # 当前目录没有mp4文件，处理所有子目录
@@ -513,7 +518,7 @@ class VideoConcatWithInterpolation:
             # 处理每个子目录
             results = []
             for subdir in subdirs:
-                result = self._process_single_dir(subdir, output_path, frame_rate, interpolation_frames, crf, suffix, extra_pnginfo)
+                result = self._process_single_dir(subdir, output_path, frame_rate, interpolation_frames, crf, suffix, random_order, extra_pnginfo)
                 if result:
                     results.append(result)
             
